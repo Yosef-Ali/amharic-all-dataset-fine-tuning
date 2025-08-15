@@ -1,0 +1,208 @@
+# Training Configuration for Amharic LLM Fine-tuning
+
+# Output directories
+output:
+  output_dir: "./outputs/checkpoints"
+  logging_dir: "./outputs/logs"
+  run_name: "amharic-llm-finetune"
+  
+# Training hyperparameters
+training:
+  # Epochs and steps
+  num_train_epochs: 3
+  max_steps: -1  # -1 means use num_train_epochs
+  
+  # Batch sizes
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4
+  
+  # Learning rate
+  learning_rate: 2e-4
+  weight_decay: 0.01
+  
+  # Learning rate scheduler
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.03
+  warmup_steps: 0  # Use warmup_ratio instead
+  
+  # Optimizer
+  optim: "adamw_8bit"  # adamw_8bit, adamw_torch, paged_adamw_8bit
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1e-8
+  max_grad_norm: 1.0
+  
+# Data settings
+data:
+  # Data loading
+  dataloader_num_workers: 4
+  dataloader_pin_memory: false
+  
+  # Sequence length
+  max_seq_length: 2048
+  
+  # Data collator
+  group_by_length: false
+  length_column_name: "length"
+  
+# Evaluation settings
+evaluation:
+  # Evaluation strategy
+  evaluation_strategy: "steps"
+  eval_steps: 500
+  eval_delay: 0
+  
+  # Metrics
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+  
+  # Early stopping
+  load_best_model_at_end: true
+  early_stopping_patience: 3
+  early_stopping_threshold: 0.001
+  
+# Saving settings
+saving:
+  # Save strategy
+  save_strategy: "steps"
+  save_steps: 500
+  save_total_limit: 3
+  
+  # Save only model (not optimizer states)
+  save_only_model: false
+  
+  # Resume from checkpoint
+  resume_from_checkpoint: null
+  
+# Logging settings
+logging:
+  # Logging strategy
+  logging_strategy: "steps"
+  logging_steps: 100
+  logging_first_step: true
+  
+  # Report to
+  report_to: ["tensorboard"]  # tensorboard, wandb, none
+  
+  # Disable tqdm
+  disable_tqdm: false
+  
+# Memory and performance optimizations
+optimization:
+  # Mixed precision
+  fp16: false
+  bf16: true
+  fp16_opt_level: "O1"
+  
+  # Gradient checkpointing
+  gradient_checkpointing: true
+  
+  # DataLoader optimizations
+  dataloader_pin_memory: false
+  dataloader_persistent_workers: false
+  
+  # Memory efficient attention
+  use_flash_attention_2: true
+  
+  # Torch compile (experimental)
+  torch_compile: false
+  torch_compile_backend: "inductor"
+  
+# Distributed training (if using multiple GPUs)
+distributed:
+  # DDP settings
+  ddp_backend: "nccl"
+  ddp_broadcast_buffers: false
+  ddp_find_unused_parameters: false
+  
+  # DeepSpeed (optional)
+  deepspeed: null  # Path to DeepSpeed config
+  
+  # FSDP (Fully Sharded Data Parallel)
+  fsdp: []
+  fsdp_config: null
+  
+# SFT (Supervised Fine-Tuning) specific settings
+sft:
+  # Dataset text field
+  dataset_text_field: "text"
+  
+  # Formatting function
+  formatting_func: null
+  
+  # Response template
+  response_template: "### Response:"
+  
+  # Instruction template
+  instruction_template: "### Instruction:"
+  
+  # Packing (combine multiple samples)
+  packing: false
+  
+  # Maximum packed length
+  max_packed_length: null
+  
+# Weights & Biases configuration (if using wandb)
+wandb:
+  project: "amharic-llm-finetuning"
+  entity: null  # Your W&B username/team
+  name: null    # Run name (auto-generated if null)
+  tags: ["amharic", "llm", "unsloth"]
+  notes: "Fine-tuning Amharic LLM with Unsloth"
+  
+# Environment settings
+environment:
+  # Random seeds
+  seed: 42
+  data_seed: 42
+  
+  # CUDA settings
+  local_rank: -1
+  
+  # Ignore data skip
+  ignore_data_skip: false
+  
+  # Push to hub after training
+  push_to_hub: false
+  hub_model_id: null
+  hub_strategy: "every_save"
+  hub_token: null
+  
+# Training profiles for different scenarios
+profiles:
+  # Quick test run
+  test:
+    num_train_epochs: 1
+    max_steps: 100
+    per_device_train_batch_size: 1
+    eval_steps: 50
+    save_steps: 50
+    logging_steps: 10
+    
+  # Development run
+  dev:
+    num_train_epochs: 2
+    per_device_train_batch_size: 2
+    gradient_accumulation_steps: 2
+    eval_steps: 250
+    save_steps: 250
+    
+  # Production run
+  prod:
+    num_train_epochs: 5
+    per_device_train_batch_size: 4
+    gradient_accumulation_steps: 4
+    eval_steps: 500
+    save_steps: 500
+    early_stopping_patience: 5
+    
+  # High-quality run (slower but better results)
+  quality:
+    num_train_epochs: 10
+    learning_rate: 1e-4
+    per_device_train_batch_size: 1
+    gradient_accumulation_steps: 8
+    warmup_ratio: 0.05
+    weight_decay: 0.1
+    early_stopping_patience: 10

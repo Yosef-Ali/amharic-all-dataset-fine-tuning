@@ -1,0 +1,231 @@
+# Evaluation Configuration for Amharic LLM
+
+# Model settings
+model:
+  max_seq_length: 2048
+  load_in_4bit: true
+  use_unsloth: true
+
+# Generation settings
+generation:
+  max_new_tokens: 512
+  temperature: 0.7
+  top_p: 0.9
+  top_k: 50
+  do_sample: true
+  repetition_penalty: 1.1
+
+# Evaluation tasks
+tasks:
+  qa:
+    enabled: true
+    sample_size: 1000
+    datasets:
+      - "amqa"
+    generation_params:
+      max_new_tokens: 256
+      temperature: 0.1
+      do_sample: false
+  
+  instruction_following:
+    enabled: true
+    sample_size: 1000
+    datasets:
+      - "walia_llm"
+      - "aya_amharic"
+    generation_params:
+      max_new_tokens: 512
+      temperature: 0.3
+      do_sample: true
+  
+  language_modeling:
+    enabled: true
+    sample_size: 500
+    datasets:
+      - "walia_llm"
+      - "m2lingual"
+    batch_size: 8
+  
+  translation:
+    enabled: false
+    sample_size: 500
+    source_lang: "en"
+    target_lang: "am"
+    generation_params:
+      max_new_tokens: 256
+      temperature: 0.1
+      do_sample: false
+
+# Metrics to compute
+metrics:
+  rouge:
+    enabled: true
+    variants: ["rouge1", "rouge2", "rougeL"]
+  
+  bleu:
+    enabled: true
+    smooth: true
+  
+  bert_score:
+    enabled: true
+    model: "bert-base-multilingual-cased"
+    lang: "en"  # Use English as fallback for multilingual
+  
+  perplexity:
+    enabled: true
+    batch_size: 8
+  
+  exact_match:
+    enabled: true
+    case_sensitive: false
+  
+  semantic_similarity:
+    enabled: false
+    model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+
+# Output settings
+output:
+  save_predictions: true
+  save_detailed_results: true
+  save_summary: true
+  create_report: true
+  
+  # Report format
+  report_format: "markdown"  # "markdown", "html", "json"
+  include_examples: true
+  num_examples: 10
+
+# Evaluation profiles
+profiles:
+  quick:
+    tasks:
+      qa:
+        sample_size: 100
+      instruction_following:
+        sample_size: 100
+      language_modeling:
+        sample_size: 50
+    metrics:
+      bert_score:
+        enabled: false
+      semantic_similarity:
+        enabled: false
+  
+  standard:
+    tasks:
+      qa:
+        sample_size: 1000
+      instruction_following:
+        sample_size: 1000
+      language_modeling:
+        sample_size: 500
+  
+  comprehensive:
+    tasks:
+      qa:
+        sample_size: 5000
+      instruction_following:
+        sample_size: 5000
+      language_modeling:
+        sample_size: 2000
+      translation:
+        enabled: true
+    metrics:
+      semantic_similarity:
+        enabled: true
+
+# Dataset-specific settings
+dataset_configs:
+  amqa:
+    text_column: "question"
+    target_column: "answer"
+    context_column: "context"
+    instruction_template: "በሚከተለው አውድ ላይ በመመስረት ጥያቄውን መልስ: {context}\n\nጥያቄ: {question}"
+  
+  walia_llm:
+    instruction_column: "instruction"
+    input_column: "input"
+    output_column: "output"
+    instruction_template: "{instruction}\n\n{input}"
+  
+  aya_amharic:
+    instruction_column: "inputs"
+    output_column: "targets"
+    language_filter: "amh"
+    instruction_template: "{inputs}"
+  
+  m2lingual:
+    text_column: "text"
+    language_column: "language"
+    language_filter: "amh"
+
+# Logging and monitoring
+logging:
+  level: "INFO"
+  log_predictions: false
+  log_metrics: true
+  progress_bar: true
+
+# Hardware settings
+hardware:
+  use_cuda: true
+  mixed_precision: true
+  batch_size: 4
+  num_workers: 2
+
+# Reproducibility
+seed: 42
+deterministic: true
+
+# Advanced settings
+advanced:
+  # Custom prompt templates
+  prompt_templates:
+    qa_amharic: |
+      ### መመሪያ:
+      {instruction}
+      
+      ### ግብዓት:
+      {input}
+      
+      ### ምላሽ:
+    
+    instruction_amharic: |
+      ### መመሪያ:
+      {instruction}
+      
+      ### ምላሽ:
+  
+  # Evaluation criteria
+  evaluation_criteria:
+    fluency:
+      weight: 0.3
+      description: "How natural and fluent is the generated text?"
+    
+    relevance:
+      weight: 0.3
+      description: "How relevant is the response to the input?"
+    
+    accuracy:
+      weight: 0.4
+      description: "How factually accurate is the response?"
+  
+  # Custom metrics
+  custom_metrics:
+    amharic_specific:
+      enabled: false
+      script: "custom_amharic_metrics.py"
+    
+    cultural_appropriateness:
+      enabled: false
+      script: "cultural_metrics.py"
+
+# Comparison settings (for comparing multiple models)
+comparison:
+  enabled: false
+  baseline_model: null
+  models_to_compare: []
+  statistical_tests:
+    - "wilcoxon"
+    - "bootstrap"
+  significance_level: 0.05

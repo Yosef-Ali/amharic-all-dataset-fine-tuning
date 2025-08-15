@@ -1,0 +1,102 @@
+# Dataset Configuration for Amharic LLM Fine-tuning
+
+# Data directories
+data_dir: "./data"
+raw_dir: "./data/raw"
+processed_dir: "./data/processed"
+unified_dir: "./data/unified"
+
+# Dataset sources and configurations
+datasets:
+  walia_llm:
+    enabled: true
+    source: "huggingface"
+    repo_id: "EthioNLP/walia-llm"
+    subset: null
+    split: "train"
+    format: "instruction"
+    weight: 1.0
+    
+  aya_amharic:
+    enabled: true
+    source: "huggingface"
+    repo_id: "CohereForAI/aya_dataset"
+    subset: "amharic"
+    split: "train"
+    format: "instruction"
+    weight: 1.0
+    
+  m2lingual:
+    enabled: true
+    source: "huggingface"
+    repo_id: "M2Lingual/M2Lingual"
+    subset: "amharic"
+    split: "train"
+    format: "dialogue"
+    weight: 0.8
+    
+  amqa:
+    enabled: true
+    source: "huggingface"
+    repo_id: "EthioNLP/amqa"
+    subset: null
+    split: "train"
+    format: "qa"
+    weight: 0.6
+    
+  masakhane_nlu:
+    enabled: true
+    source: "huggingface"
+    repo_id: "masakhane/masakhane-ner"
+    subset: "amharic"
+    split: "train"
+    format: "nlu"
+    weight: 0.4
+
+# Data processing options
+processing:
+  max_length: 2048
+  min_length: 10
+  remove_duplicates: true
+  shuffle_seed: 42
+  
+  # Text cleaning
+  clean_text: true
+  normalize_unicode: true
+  remove_extra_whitespace: true
+  
+  # Filtering
+  filter_by_length: true
+  filter_non_amharic: false
+  language_detection_threshold: 0.8
+
+# Train/validation split
+split:
+  train_ratio: 0.9
+  val_ratio: 0.1
+  test_ratio: 0.0
+  stratify: false
+  seed: 42
+
+# Instruction formatting
+instruction_format:
+  template: "alpaca"  # alpaca, chatml, llama2
+  system_message: "You are a helpful AI assistant that can communicate in Amharic."
+  
+  # Custom templates
+  custom_template: |
+    ### Instruction:
+    {instruction}
+    
+    ### Input:
+    {input}
+    
+    ### Response:
+    {output}
+
+# Caching and performance
+caching:
+  enable_cache: true
+  cache_dir: "./data/.cache"
+  num_proc: 4
+  batch_size: 1000

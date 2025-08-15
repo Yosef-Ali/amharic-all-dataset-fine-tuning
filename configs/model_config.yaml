@@ -1,0 +1,134 @@
+# Model Configuration for Amharic LLM Fine-tuning
+
+# Base model selection
+model:
+  # Primary model options (uncomment one)
+  name: "unsloth/llama-3.2-3b-instruct-bnb-4bit"
+  # name: "unsloth/llama-3.1-8b-instruct-bnb-4bit"
+  # name: "unsloth/mistral-7b-instruct-v0.3-bnb-4bit"
+  # name: "unsloth/qwen2.5-7b-instruct-bnb-4bit"
+  
+  # Model parameters
+  max_seq_length: 2048
+  dtype: null  # auto-detect
+  load_in_4bit: true
+  load_in_8bit: false
+  
+  # Trust remote code (for some models)
+  trust_remote_code: false
+  
+  # Device mapping
+  device_map: "auto"
+  
+# LoRA (Low-Rank Adaptation) configuration
+lora:
+  # LoRA rank - higher = more parameters but better adaptation
+  r: 16
+  
+  # LoRA alpha - scaling factor
+  lora_alpha: 16
+  
+  # Dropout for LoRA layers
+  lora_dropout: 0.0
+  
+  # Target modules for LoRA adaptation
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  
+  # Bias handling
+  bias: "none"  # none, all, lora_only
+  
+  # Task type
+  task_type: "CAUSAL_LM"
+  
+  # Use gradient checkpointing
+  use_gradient_checkpointing: true
+  
+  # Use reentrant checkpointing
+  use_reentrant: false
+
+# Quantization settings
+quantization:
+  # BitsAndBytes 4-bit quantization
+  bnb_4bit_compute_dtype: "float16"
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+  
+  # BitsAndBytes 8-bit quantization
+  bnb_8bit_compute_dtype: "float16"
+  
+# Tokenizer settings
+tokenizer:
+  # Padding settings
+  padding_side: "right"
+  truncation_side: "right"
+  
+  # Special tokens
+  add_eos_token: true
+  add_bos_token: true
+  
+  # Chat template (for instruction models)
+  use_chat_template: true
+  
+# Model-specific optimizations
+optimizations:
+  # Flash Attention 2
+  use_flash_attention_2: true
+  
+  # Unsloth optimizations
+  use_unsloth: true
+  
+  # Memory optimizations
+  gradient_checkpointing: true
+  dataloader_pin_memory: false
+  
+  # Mixed precision
+  fp16: false
+  bf16: true
+  
+# Model variants for different use cases
+variants:
+  # Small model for testing
+  small:
+    name: "unsloth/llama-3.2-1b-instruct-bnb-4bit"
+    max_seq_length: 1024
+    lora_r: 8
+    
+  # Medium model for balanced performance
+  medium:
+    name: "unsloth/llama-3.2-3b-instruct-bnb-4bit"
+    max_seq_length: 2048
+    lora_r: 16
+    
+  # Large model for best quality
+  large:
+    name: "unsloth/llama-3.1-8b-instruct-bnb-4bit"
+    max_seq_length: 4096
+    lora_r: 32
+    
+  # Multilingual model
+  multilingual:
+    name: "unsloth/qwen2.5-7b-instruct-bnb-4bit"
+    max_seq_length: 2048
+    lora_r: 16
+
+# Export settings
+export:
+  # GGUF quantization levels
+  gguf_quantization:
+    - "q4_k_m"  # Recommended balance
+    - "q5_k_m"  # Higher quality
+    - "q8_0"    # Highest quality
+    
+  # HuggingFace Hub settings
+  hub:
+    push_to_hub: false
+    repo_name: "amharic-llama3-3b"
+    private: true
+    commit_message: "Fine-tuned Amharic LLM"

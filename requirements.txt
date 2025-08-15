@@ -1,0 +1,68 @@
+# Core dependencies
+torch>=2.1.0
+transformers>=4.36.0
+datasets>=2.14.0
+accelerate>=0.24.0
+peft>=0.7.0
+trl>=0.7.0
+bitsandbytes>=0.41.0
+
+# Unsloth - install based on your CUDA version
+# For CUDA 11.8
+unsloth[cu118-torch210] @ git+https://github.com/unslothai/unsloth.git
+# For CUDA 12.1
+# unsloth[cu121-torch210] @ git+https://github.com/unslothai/unsloth.git
+
+# Data processing
+pandas>=2.0.0
+numpy>=1.24.0
+pyarrow>=12.0.0
+jsonlines>=3.1.0
+pyyaml>=6.0
+
+# Tokenization and text processing
+sentencepiece>=0.1.99
+tiktoken>=0.5.0
+unicodedata2>=15.0.0
+langdetect>=1.0.9
+
+# Evaluation metrics
+evaluate>=0.4.0
+rouge-score>=0.1.2
+sacrebleu>=2.3.1
+bert-score>=0.3.13
+
+# Monitoring and logging
+tensorboard>=2.13.0
+wandb>=0.15.0
+tqdm>=4.65.0
+
+# API and deployment
+fastapi>=0.104.0
+uvicorn>=0.24.0
+pydantic>=2.4.0
+
+# Jupyter and visualization
+jupyter>=1.0.0
+notebook>=7.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+plotly>=5.17.0
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+pytest-asyncio>=0.21.0
+
+# Development tools
+black>=23.10.0
+flake8>=6.1.0
+mypy>=1.6.0
+pre-commit>=3.5.0
+
+# Additional utilities
+python-dotenv>=1.0.0
+click>=8.1.0
+rich>=13.6.0
+requests>=2.31.0
+huggingface-hub>=0.17.0
